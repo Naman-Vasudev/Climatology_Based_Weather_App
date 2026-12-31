@@ -1,79 +1,41 @@
-# ClimaCast (https://final-nasa-space-apps.vercel.app/).
+# ClimaCast · Will It Rain on My Parade?
 
-**History predicts the future.**
+**Team Quasars · 2025 NASA International Space Apps Challenge**
 
-ClimaCast is an advanced web application for long-term weather probability analysis. It leverages decades of historical climate data to provide detailed climatological insights for any location on Earth. For future dates, it provides a statistical climatology forecast, while for past dates, it displays the actual recorded weather. Users can explore typical weather conditions, analyze trends, and receive AI-powered summaries and suggestions for a specific date window.
+Plan an outdoor event by exploring the weather around the same calendar date in previous years. ClimaCast uses [NASA POWER](https://power.larc.nasa.gov/) gridded daily estimates. A seasonal frequency describes the historical sample. It cannot tell you whether it will rain on a particular future day.
 
-## Key Features
+This is the maintained version of the [hackathon submission](https://github.com/Naman-Vasudev/final_nasa_space_apps/tree/6978884). The [original deployment](https://final-nasa-space-apps.vercel.app/) may differ from this repository.
 
-- **Interactive Map:** Select any point on the globe to analyze.
-- **Historical Data Analysis:** Processes over 30 years of daily data from the NASA POWER project.
-- **Multi-Parameter Visualization:** In-depth analysis of Temperature, Precipitation, Wind, Humidity, UV Index, and "Feels Like" comfort metrics.
-- **Interactive Climatology Graph:** Visualize the typical progression of weather conditions around your selected date.
-- **Long-Term Trend Detection:** Automatically performs a Mann-Kendall trend analysis to identify significant long-term climate trends.
-- **AI-Powered Insights:**
-  - **AI Summary:** Generates a concise, natural-language summary of the climate conditions.
-  - **AI Activity Planner:** Suggests suitable indoor and outdoor activities based on the data.
-  - **AI Chatbot:** Ask questions about the analyzed data in plain English.
-- **Detailed Breakdowns:** Drill down into each weather parameter with detailed charts on distributions, probabilities, and yearly trends.
-- **Modern & Responsive UI:** A sleek, dark-mode interface built for a seamless user experience on any device.
+## Try it
 
-## Technology Stack
+1. Search for a place, enter decimal coordinates such as `30.74, 76.79`, or click the map and drag the pin. Check the selected location before running the analysis.
+2. Pick a date. Past dates request a single day. The most recent days may be unavailable. For today or a future date, select a window of ±7, 15, 30 or 45 days.
+3. Select **Get Climate Analysis**. Inspect the rain counts, temperature, wind, humidity, UV and comfort charts. Download the results for comparison.
 
-- **Frontend:** React, TypeScript, Vite
-- **Styling:** Tailwind CSS
-- **Charting & Visualization:** Recharts
-- **Interactive Map:** Leaflet.js
-- **Climate Data Source:** NASA POWER API
-- **AI Integration:** A serverless backend function that interfaces with a powerful generative AI model to provide contextual, data-driven insights.
+### How rainfall is calculated
 
-## How It Works
+For upcoming dates the app requests daily data from January 1991 through three days before the current UTC date. It matches calendar dates across years, including December and January in the same season. A ±7 day window includes the center day and seven days on each side.
 
-ClimaCast provides two types of weather insights based on the date you select:
+A rainy day has at least 1 mm of estimated liquid precipitation, calculated as corrected total precipitation minus snow precipitation. Days missing either measurement are excluded. The percentage divides rainy days by valid days, so partial years contribute fewer observations. This is a daily frequency across the window, not the chance of at least one rainy day during the whole event. Local conditions can differ from grid estimates. Check local forecasts and warnings before traveling.
 
-### For Past Dates: Actual Historical Weather
+## Run locally
 
-If you choose a date in the past (typically more than 3-4 days ago), ClimaCast retrieves and displays the **actual, recorded weather data** from the NASA POWER archives for that specific day. This allows you to see exactly what the weather was like at your chosen location on a historical date.
+Use Node.js 22 or 24 and npm.
 
-### For Future & Recent Dates: Climatological Determination
+```sh
+npm ci
+npm test
+npm run dev
+```
 
-If you choose today's date, a recent date, or any date in the future, ClimaCast performs a **climatological determination**. It analyzes over 30 years of historical data for a date window around your selected day to determine the most probable weather conditions. This is not a traditional forecast but a powerful statistical prediction based on decades of climate patterns, showing you what the weather is *typically* like for that time of year.
+Run `npm run build` and `npm run preview` to check the production bundle. Static hosts can serve `dist/`. The core dashboard needs internet access and no API key.
 
-## Getting Started
+## Map and data services
 
-Follow these instructions to get a local copy of ClimaCast up and running for development and testing purposes.
+[Leaflet](https://leafletjs.com/) and its styles ship in the build. [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) provide map data under the ODbL. Follow the [standard tile policy](https://operations.osmfoundation.org/policies/tiles/) and use your own tile service for heavy traffic. [Photon](https://photon.komoot.io/) handles place searches. Coordinate entry works without geocoding. If map tiles fail, use **Retry map** or select coordinates and continue.
 
-### Prerequisites
+The browser sends place queries to Photon, tile requests to OpenStreetMap and the selected coordinates and dates to NASA POWER.
 
-- [Node.js](https://nodejs.org/) (v18 or newer recommended)
-- `npm` or `yarn` package manager
+## Optional AI tools
 
-### Installation & Setup
-
-1.  **Clone the repository:**
-    ```bash
-    git clone https://github.com/your-username/climacast.git
-    cd climacast
-    ```
-
-2.  **Install dependencies:**
-    ```bash
-    npm install
-    ```
-
-3.  **Set up Environment Variables:**
-    This project uses a backend service for its AI features, which requires an API key.
-
-    - Create a new file named `.env` in the root of the project.
-    - Add your API key to this file:
-      ```
-      API_KEY="your_ai_service_api_key_here"
-      ```
-
-4.  **Run the Development Server:**
-    ```bash
-    npm run dev
-    ```
-
-5.  **Open the application:**
-    Navigate to `http://localhost:5173` (or the address shown in your terminal) in your web browser. You should now see the ClimaCast application running.
+The summary, chat and planner controls are disabled by default. To enable them on Vercel, configure the server-only `API_KEY` for Gemini and set `VITE_ENABLE_AI=true` before rebuilding. Never put the key in a browser variable. The optional service sends analysis context and prompts to Gemini. Restrict endpoint access and configure usage limits before public use.
